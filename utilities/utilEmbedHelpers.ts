@@ -3,7 +3,7 @@ import { COLOR } from './types/globals';
 import { Category, DisplayType, ICategory } from '../src/database/entities/category.entity';
 import { ReactRole } from '../src/database/entities';
 import { codeBlock } from '@discordjs/builders';
-import { AVATAR_URL } from '../src/vars';
+import { AVATAR_URL, BOT_NAME } from '../src/vars';
 import { GET_REACT_ROLES_BY_CATEGORY_ID } from '../src/database/queries/reactRole.query';
 import { RolePing } from './utilPings';
 import { Category as CommandCategory } from './types/commands';
@@ -216,8 +216,11 @@ export function tutorialEmbed(pageId: number) {
   embed
     .setColor(COLOR.DEFAULT)
     .setTitle(embedJson.title)
-    .setDescription(embedJson.description.join('\n'))
-    .setImage(embedJson.image);
+    .setDescription(embedJson.description.join('\n').replace(/RoleBot/g, BOT_NAME));
+
+  if (embedJson.image) {
+    embed.setImage(embedJson.image);
+  }
 
   return embed;
 }

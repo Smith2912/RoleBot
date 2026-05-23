@@ -6,7 +6,7 @@ import {
   StringSelectMenuBuilder,
   StringSelectMenuInteraction,
 } from 'discord.js';
-import { TUTORIAL_VIDEO } from '../../src/vars';
+import { BOT_NAME, SUPPORT_URL, TUTORIAL_VIDEO } from '../../src/vars';
 import { Category } from '../../utilities/types/commands';
 import { SlashCommand } from '../command';
 import { helpEmbed } from '../../utilities/utilEmbedHelpers';
@@ -71,7 +71,7 @@ export class HelpBaseCommand extends SlashCommand {
       .setAuthor({
         name: user.username,
         iconURL: user.avatarURL() || '',
-        url: 'https://rolebot.gg',
+        url: SUPPORT_URL,
       })
       .setThumbnail(user.avatarURL() || '')
       .setFooter({
@@ -82,7 +82,7 @@ export class HelpBaseCommand extends SlashCommand {
     embed.setDescription(
       `Hey! **If you've never used me before make sure to check out \`/tutorial\`! It'll explain how RoleBot works.**\n
       **Check out the [tutorial](${TUTORIAL_VIDEO})**\n
-      **Want to host the bot yourself? Check out the [GitHub](https://github.com/Uhuh/RoleBot)**\n
+      **${BOT_NAME} is ready for self-hosted reaction roles.**\n
       Thanks for using me! I know setting up reaction roles can be scary so here's some helpful descriptions for each commands!\nI've broken them up by category for your convenience.`,
     );
 

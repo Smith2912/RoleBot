@@ -262,7 +262,10 @@ export class AddSubCommand extends SlashSubCommand {
       )) {
         if (isNaN(Number(row)) || isNaN(Number(emoji))) continue;
 
-        const button = roleButtons[Number(row)].components[Number(emoji)].data;
+        const button = roleButtons[Number(row)].components[Number(emoji)].data as {
+          label?: string;
+          emoji?: { name?: string };
+        };
 
         brokenEmojis += `The react role \`${button.label}\` has an invalid emoji "${button.emoji?.name}".\n`;
       }

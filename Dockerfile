@@ -1,26 +1,11 @@
-FROM node:alpine as base
+FROM node:20-alpine
 
-WORKDIR /home/panku/Rolebot
+WORKDIR /app
 
-RUN apk update && apk add --no-cache bash && apk --no-cache add curl
-
-COPY package*.json ./
-COPY yarn.lock ./
-
-RUN yarn install
+COPY package.json yarn.lock ./
+RUN corepack enable && yarn install --frozen-lockfile
 
 COPY . .
-
 RUN yarn build
 
-RUN curl -sL https://sentry.io/get-cli/ | bash  # Download and install sentry-cli
-
-ARG SENTRY_ORG
-ARG SENTRY_PROJECT
-ARG SENTRY_AUTH_TOKEN
-
-RUN echo "Sentry org: $SENTRY_ORG"
-RUN echo "Sentry project: $SENTRY_PROJECT"
-
-RUN sentry-cli sourcemaps inject --org $SENTRY_ORG --project $SENTRY_PROJECT ./build && \
-    sentry-cli sourcemaps upload --org $SENTRY_ORG --project $SENTRY_PROJECT ./build --auth-token $SENTRY_AUTH_TOKEN
+CMD ["node", "build/src/index.js"]

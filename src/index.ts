@@ -1,8 +1,11 @@
+import 'reflect-metadata';
 import * as dotenv from 'dotenv';
-import { LogService } from './services/logService';
 import { ShardHandler } from './shardHandler';
+import { validateConfig } from './vars';
 
 dotenv.config();
+
+validateConfig();
 
 const shardHandler = new ShardHandler();
 

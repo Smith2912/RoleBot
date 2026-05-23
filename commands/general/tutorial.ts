@@ -5,7 +5,7 @@ import {
   ButtonStyle,
   ChatInputCommandInteraction,
 } from 'discord.js';
-import { TUTORIAL_VIDEO } from '../../src/vars';
+import { BOT_NAME, TUTORIAL_VIDEO } from '../../src/vars';
 import tutorialJson from '../../utilities/json/tutorial.json';
 import { SlashCommand } from '../command';
 import { tutorialEmbed } from '../../utilities/utilEmbedHelpers';
@@ -14,7 +14,7 @@ export class TutorialBaseCommand extends SlashCommand {
   readonly maxPage = tutorialJson['embeds'].length - 1;
 
   constructor() {
-    super('tutorial', `Need to learn the basics of RoleBot? Use this command!`);
+    super('tutorial', `Need to learn the basics of ${BOT_NAME}? Use this command!`);
   }
 
   makeButtons = (pageId: number) => {

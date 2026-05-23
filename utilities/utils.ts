@@ -215,9 +215,13 @@ export const handleInteractionReply = (
   content: { content: string; ephemeral?: boolean } | string,
 ) => {
   interaction.reply(content).catch((interactionError) => {
-    interaction.channel
-      ?.send(typeof content === 'string' ? content : content.content)
-      .catch((channelError) =>
+    const fallbackChannel = interaction.channel as
+      | { send?: (message: string) => Promise<unknown> }
+      | null;
+
+    fallbackChannel
+      ?.send?.(typeof content === 'string' ? content : content.content)
+      .catch((channelError: unknown) =>
         logger.error(
           `Failed to reply to interaction and failed to send channel message.\n\t\t\t${interactionError}\n\t\t\t${channelError}`,
         ),

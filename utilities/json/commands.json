@@ -1,10 +1,5 @@
 {
-  "owner": [
-    {
-      "name": "eval",
-      "description": "Devs only :)"
-    }
-  ],
+  "owner": [],
   "category": [
     {
       "name": "category add",

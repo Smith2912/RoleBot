@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { RoleBot } from './bot';
 
 const botInstance = new RoleBot();

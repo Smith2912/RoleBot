@@ -11,7 +11,7 @@
         "__**Step 4b:**__ Alternatively, use `/react message` to select one of your own messages to add a role category to.\n",
         "**If this wasn't detailed enough for you, hit next and get a VERY detailed step by step guide.**"
       ],
-      "image": "https://s3.us-east-2.amazonaws.com/rolebot.gg/assets/banners/banner.png"
+      "image": ""
     },
     {
       "title": "How to create a react role. | Page 2",
@@ -62,9 +62,9 @@
       "description": [
         "And that's all folks! That's the basics for RoleBot.\n",
         "There are a few things to pay attention to, most times RoleBot doesn't work as expected is due to RoleBot not having the correct permissions. So make sure to check those!\n",
-        "If you ever need help join the [support server!](https://discord.gg/9BYN266sC4)"
+        "If you ever need help, contact the person hosting this bot."
       ],
-      "image": "https://s3.us-east-2.amazonaws.com/rolebot.gg/assets/banners/banner.png"
+      "image": ""
     }
   ]
 }

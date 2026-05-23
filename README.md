@@ -1,158 +1,64 @@
-![rolebotbannner](https://cdn.discordapp.com/attachments/1043396635696308325/1043429994631807016/rolebot-gitbanner.png?ex=6635e5e8&is=662370e8&hm=c1c5d5e7106db4439564765347000c11c183dcc2a9a563c02d26d419247b8c76&)
+# RoleBot Self-Host
 
-# Check out RoleBots [Site](https://rolebot.gg)
+RoleBot is a Discord reaction-role bot. This fork is prepared for self-hosting on Railway with Railway Postgres.
 
-# Checkout RoleBots [Discord support server](https://discord.gg/U9WSVZfMUW)
+## Railway Setup
 
-# RoleBot Selfhosting
+1. Create a Railway project.
+2. Add a Postgres database service.
+3. Add this repository as a service.
+4. In the bot service variables, set:
 
-## RoleBot is available to be selfhosted! This is a guide on how to do so.
-
-# Requirements
-
-- [Node.js](https://nodejs.org/en/) (v17.00 or newer)
-- [Yarn](https://yarnpkg.com/getting-started/install)
-- [Curl](https://curl.se/download.html)
-
----
-<br>
-
-# Hosting environment.
-
-It is ideal that you do this in a linux environment. You can run this bot just fine in Windows Subsystem for Linux (
-WSL). This is what I use. If you want to install this go [here](https://docs.microsoft.com/en-us/windows/wsl/install).
-
-**For the sake of this "guide" I am setting up in a debian (Ubuntu/WSL) enviroment
-for [yarn](https://classic.yarnpkg.com/lang/en/docs/install) and [nvm](https://github.com/nvm-sh/nvm).**
-
-# Install nvm (Node Verson Manager)
-
-To install `nvm` you need to use `curl`, incase you don't have `curl` installed here's the command to install
-
-```
-$  sudo apt install curl
+```env
+TOKEN=your_discord_bot_token
+CLIENT_ID=your_discord_application_id
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+SYNC_DB=1
 ```
 
----
+5. Deploy the bot service.
 
-# Now install nvm
+This is a Discord worker, not an HTTP website, so it does not need a public domain on Railway.
 
-```
- $  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash`
- ```
+## Required Discord Settings
 
-Now you need to logout and login again to load the `nvm` environment correctly, or you can run this command to do the
-same.
+Create an application and bot in the Discord Developer Portal, then enable the privileged intents this bot uses:
 
-```
-$  source ~/.profile
-```
+- Server Members Intent
 
-# Now confirm it was installed correctly with
+The bot invite is generated from your `CLIENT_ID` by default. You can override it with `INVITE_URL` if you want a custom permissions link.
 
-```
-$  nvm --version
-```
+## Configuration
 
----
+Required variables:
 
-## Use nvm to install node/npm
+- `TOKEN`: Discord bot token.
+- `CLIENT_ID`: Discord application ID.
+- `DATABASE_URL`: Railway Postgres connection URL.
 
-Since this version of the bot at time of writing uses `discord.js@14.X` we're required to use `node@18` minimum. So
-let's install `node@18` with nvm and set the default version to 18.
+Optional variables:
 
-```
-$  nvm install 18 && nvm alias default 18
-```
+- `BOT_NAME`: Display name used by bot responses. Defaults to `RoleBot`.
+- `SUPPORT_URL`, `AVATAR_URL`, `VOTE_URL`, `INVITE_URL`: Presentation links.
+- `GUILD_WEBHOOK`, `ERROR_WEBHOOK`: Optional Discord logging webhooks.
+- `SENTRY_DSN`: Enables Sentry at runtime when set.
+- `TEST_GUILD_ID`: Registers slash commands to one guild for faster testing.
+- `DISABLE_COMMAND_REGISTRATION=1`: Stops startup from registering slash commands.
+- `SYNC_DB=0`: Disables TypeORM auto-sync after you move to migrations.
 
----
+You can also use explicit Postgres variables instead of `DATABASE_URL`: `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DATABASE`.
 
-# Install yarn with npm
+## Local Development
 
-Now let's install `yarn` globally.
-
-```
-npm install --global yarn`
-```
-
----
-
-## **Your environment should be good to go from here**
-
-If you don't have `git` installed do this..
-
-```
-$  sudo apt install git
+```bash
+corepack enable
+yarn install --frozen-lockfile
+yarn build
+yarn start
 ```
 
-Now that we have `git` installed let's clone down the repo, change directory, and install our dependecies.
+Copy `.env.example` to `.env` for local runs.
 
-```
-$  git clone https://github.com/Uhuh/RoleBot.git
+## Database Note
 
-$  cd RoleBot
-
-$  yarn install
-```
-
----
-
-# Great! We should have our dependencies installed. Now let's update some tokens so we can turn the bot on.
-
-I use `dotenv` and have an example .env in this repo [here](https://github.com/Uhuh/RoleBot/blob/master/.env.example).
-You can copy it and make a new file `.env` - **You should never share your .env with annybody, it contains sensitive
-information.**
-
-```
-TOKEN=your_super_secret_bot_token
-
-DB_NAME=postgres_db_name
-
-POSTGRES_URL=postgres://username:password@ip:5432/
-
-# ↓ Set to 1 if you're working in a dev environment. 
-
-SYNC_DB=0
-
-WEBHOOK_ID=webhook_id
-WEBHOOK_TOKEN=webhook_token
-CLIENT_ID=the_bots_id
-SHARD_COUNT=1
-
-```
-
-### Don't want to use dotenv? Update the variables in `src/vars.ts` instead.
-
----
-
-### **After setting this all up you should be able to run `yarn start`**
-
-## If you experince any issues please join the [support server](https://discord.gg/U9WSVZfMUW) and ask for help!
-
----
-<br>
-<br>
-
-# What does RoleBot do?
-
-RoleBot is a [Discord](https://discord.com/) application solely focused on creating "Reaction Roles" in servers.
-
-It achieves this by lettings users use the _carefully_ crafted commands here to create an association between a Discord
-role and emoji.
-
-![](https://media.discordapp.net/attachments/1043396635696308325/1043439564695552000/rolebot-rounded.png)
-
-The users are also encouraged to put their newly made _react roles_ into a _"category"_. This helps the user and the bot
-break up all the react roles that the user creates and makes it easier to manage.
-
----
-
-For **example** you might want to create a collection of roles, maybe some "color" roles. So you create a "color"
-category and add all the color related react roles to it.
-
----
-
-![](https://media.discordapp.net/attachments/1043396635696308325/1043440595147968603/rolebot-catlistrounded.png)
-
-That's the TLDR; for RoleBot! Using it is super simple! But the code behind it to make sure it all works is a little
-lengthy. And now hopefully pretty after this rewrite.
+This fork keeps TypeORM `synchronize` enabled by default to make first deploys simple. That is convenient for a personal self-host, but a long-running production install should eventually replace it with explicit migrations and then set `SYNC_DB=0`.

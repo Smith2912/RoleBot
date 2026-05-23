@@ -1,6 +1,6 @@
 import { REST } from '@discordjs/rest';
 import { Collection, RESTPostAPIApplicationCommandsJSONBody, Routes } from 'discord.js';
-import { CLIENT_ID, SERVER_ID, TOKEN } from '../src/vars';
+import { CLIENT_ID, TEST_GUILD_ID, TOKEN } from '../src/vars';
 import { LogService } from '../src/services/logService';
 import { SlashCommand } from './command';
 import * as GeneralBaseCommands from './general';
@@ -46,8 +46,8 @@ export const buildNewCommands = async (buildCommands = false, beta = false) => {
       if (cmd) commandsJson.push(cmd.toJSON());
     }
 
-    const route: `/${string}` = beta
-      ? Routes.applicationGuildCommands(CLIENT_ID, SERVER_ID)
+    const route: `/${string}` = beta && TEST_GUILD_ID
+      ? Routes.applicationGuildCommands(CLIENT_ID, TEST_GUILD_ID)
       : Routes.applicationCommands(CLIENT_ID);
 
     log.info(`Using route '${route}'`);
@@ -71,6 +71,7 @@ async function generateSlashCommands(
     log.info(`Successfully reloaded ${data?.length} application (/) commands.`);
   } catch (e) {
     log.error(`Errored when trying to create slash commands.\n${e}\n`);
+    throw e;
   }
 }
 

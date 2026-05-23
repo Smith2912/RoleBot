@@ -5,7 +5,7 @@ import { InteractionHandler } from './services/interactionHandler';
 import { LogService } from './services/logService';
 import { PermissionService } from './services/permissionService';
 import { ReactionHandler } from './services/reactionHandler';
-import { DataSource } from 'typeorm';
+import { DataSource, DataSourceOptions } from 'typeorm';
 import { Category, GuildConfig, JoinRole, ReactMessage, ReactRole } from './database/entities';
 
 import * as Discord from 'discord.js';
@@ -17,17 +17,19 @@ import { SlashCommand } from '../commands/command';
 import * as Sentry from '@sentry/node';
 import { nodeProfilingIntegration } from '@sentry/profiling-node';
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
-  integrations: [
-    nodeProfilingIntegration(),
-  ],
-  // Performance Monitoring
-  tracesSampleRate: 1.0, //  Capture 100% of the transactions
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    integrations: [
+      nodeProfilingIntegration(),
+    ],
+    // Performance Monitoring
+    tracesSampleRate: 1.0,
 
-  // Set sampling rate for profiling - this is relative to tracesSampleRate
-  profilesSampleRate: 1.0,
-});
+    // Set sampling rate for profiling - this is relative to tracesSampleRate
+    profilesSampleRate: 1.0,
+  });
+}
 
 
 export class RoleBot extends Discord.Client {
@@ -102,14 +104,14 @@ export class RoleBot extends Discord.Client {
       );
     });
     // React role handling
-    this.on('messageReactionAdd', (...r) => {
+    this.on('messageReactionAdd', (reaction, user) => {
       this.reactHandler
-        .handleReaction(...r, 'add')
+        .handleReaction(reaction, user, 'add')
         .catch((e) => this.log.error(e));
     });
-    this.on('messageReactionRemove', (...r) => {
+    this.on('messageReactionRemove', (reaction, user) => {
       this.reactHandler
-        .handleReaction(...r, 'remove')
+        .handleReaction(reaction, user, 'remove')
         .catch((e) => this.log.error(e));
     });
     this.on('guildMemberUpdate', async (oldMember, newMember) => {
@@ -166,31 +168,45 @@ export class RoleBot extends Discord.Client {
   }
 
   public start = async () => {
-    const dataSource = new DataSource({
+    config.validateConfig();
+
+    const dataSourceConfig: DataSourceOptions = {
       type: 'postgres',
-      host: config.POSTGRES_HOST,
-      username: config.POSTGRES_USER,
-      password: config.POSTGRES_PASSWORD,
-      port: 5432,
-      database: config.POSTGRES_DATABASE,
+      ...(config.DATABASE_URL
+        ? {
+          url: config.DATABASE_URL,
+        }
+        : {
+          host: config.POSTGRES_HOST,
+          username: config.POSTGRES_USER,
+          password: config.POSTGRES_PASSWORD,
+          port: config.POSTGRES_PORT,
+          database: config.POSTGRES_DATABASE,
+        }),
       entities: [ReactMessage, ReactRole, Category, GuildConfig, JoinRole],
       logging: ['error', 'warn'],
       synchronize: config.SYNC_DB,
-      poolErrorHandler: (error) => {
+      ssl: config.DATABASE_SSL ? { rejectUnauthorized: false } : undefined,
+      poolErrorHandler: (error: Error) => {
         this.log.error(`DataSource pool error. Shards[${this.shard?.ids}]\n${error}`);
       },
       maxQueryExecutionTime: 1000,
-    });
+    };
 
-    await dataSource.initialize()
-      .catch((error) => this.log.critical(`DataSource error on initialization.\n${error}`));
+    const dataSource = new DataSource(dataSourceConfig);
+
+    try {
+      await dataSource.initialize();
+    } catch (error) {
+      this.log.critical(`DataSource error on initialization.\n${error}`);
+      throw error;
+    }
 
     this.log.info(`Connecting to Discord with bot token.`);
     await this.login(this.config.TOKEN);
     this.log.info('Bot connected.');
 
-    // 741682757486510081 - New RoleBot application.
-    await buildNewCommands(false, config.CLIENT_ID !== '741682757486510081');
+    await buildNewCommands(!config.DISABLE_COMMAND_REGISTRATION, Boolean(config.TEST_GUILD_ID));
   };
 
   private updatePresence = () => {
@@ -204,7 +220,7 @@ export class RoleBot extends Discord.Client {
           type: Discord.ActivityType.Listening,
         },
         {
-          name: 'Check out rolebot.gg!',
+          name: `${config.BOT_NAME} is self-hosted!`,
           type: Discord.ActivityType.Streaming,
         },
         {

@@ -6,29 +6,38 @@ import {
   Colors,
   EmbedBuilder,
 } from 'discord.js';
-import { AVATAR_URL, INVITE_URL, SUPPORT_URL, VOTE_URL } from '../../src/vars';
+import { AVATAR_URL, BOT_NAME, INVITE_URL, SUPPORT_URL, VOTE_URL } from '../../src/vars';
 import { SlashCommand } from '../command';
 
 export class InfoBaseCommand extends SlashCommand {
   constructor() {
-    super('info', `RoleBot's invite, ping, etc.`);
+    super('info', `${BOT_NAME}'s invite, ping, etc.`);
   }
 
   buttons = () => {
-    return new ActionRowBuilder<ButtonBuilder>().addComponents(
+    const buttons = [
       new ButtonBuilder()
         .setLabel('Invite')
         .setURL(INVITE_URL)
         .setStyle(ButtonStyle.Link),
       new ButtonBuilder()
-        .setLabel('Vote')
-        .setURL(VOTE_URL)
-        .setStyle(ButtonStyle.Link),
-      new ButtonBuilder()
-        .setLabel('Support Server')
+        .setLabel('Support')
         .setURL(SUPPORT_URL)
         .setStyle(ButtonStyle.Link),
-    );
+    ];
+
+    if (VOTE_URL) {
+      buttons.splice(
+        1,
+        0,
+        new ButtonBuilder()
+          .setLabel('Vote')
+          .setURL(VOTE_URL)
+          .setStyle(ButtonStyle.Link),
+      );
+    }
+
+    return new ActionRowBuilder<ButtonBuilder>().addComponents(...buttons);
   };
 
   execute = async (interaction: ChatInputCommandInteraction) => {
@@ -59,21 +68,24 @@ export class InfoBaseCommand extends SlashCommand {
         },
         {
           name: '🫂 Server count',
-          value: `RoleBot is in ${(size as number[]).reduce<number>((a, b) => a + Number(b), 0)} servers.`,
+          value: `${BOT_NAME} is in ${(size as number[]).reduce<number>((a, b) => a + Number(b), 0)} servers.`,
         },
         {
           name: '🫂 Total Member count',
-          value: `RoleBot has ${memberCount?.reduce<number>(
+          value: `${BOT_NAME} has ${memberCount?.reduce<number>(
             (acc, memberCount) => acc + Number(memberCount),
             0,
           )} current users.`,
         },
         {
           name: `${emoji} Ping`,
-          value: `RoleBot's ping is ${ping}ms.`,
+          value: `${BOT_NAME}'s ping is ${ping}ms.`,
         },
-      )
-      .setThumbnail(AVATAR_URL);
+      );
+
+    if (AVATAR_URL) {
+      embed.setThumbnail(AVATAR_URL);
+    }
 
     interaction
       .reply({
