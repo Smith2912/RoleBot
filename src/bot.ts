@@ -102,14 +102,14 @@ export class RoleBot extends Discord.Client {
       );
     });
     // React role handling
-    this.on('messageReactionAdd', (...r) => {
+    this.on('messageReactionAdd', (reaction, user) => {
       this.reactHandler
-        .handleReaction(...r, 'add')
+        .handleReaction(reaction, user, 'add')
         .catch((e) => this.log.error(e));
     });
-    this.on('messageReactionRemove', (...r) => {
+    this.on('messageReactionRemove', (reaction, user) => {
       this.reactHandler
-        .handleReaction(...r, 'remove')
+        .handleReaction(reaction, user, 'remove')
         .catch((e) => this.log.error(e));
     });
     this.on('guildMemberUpdate', async (oldMember, newMember) => {
