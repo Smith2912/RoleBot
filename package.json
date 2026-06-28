@@ -21,24 +21,29 @@
   },
   "homepage": "https://github.com/Uhuh/RoleBot#readme",
   "dependencies": {
-    "@discordjs/builders": "^1.7.0",
-    "@discordjs/rest": "^2.2.0",
-    "@sentry/node": "^8.13.0",
-    "@sentry/profiling-node": "^8.13.0",
+    "@discordjs/builders": "^1.14.1",
+    "@discordjs/rest": "^2.6.1",
+    "@sentry/node": "^10.62.0",
+    "@sentry/profiling-node": "^10.62.0",
     "discord-api-types": "^0.37.79",
-    "discord.js": "^14.15.2",
+    "discord.js": "^14.26.4",
     "dotenv": "*",
-    "emoji-regex": "^10.3.0",
+    "emoji-regex": "^10.6.0",
     "fs": "^0.0.1-security",
-    "pg": "^8.11.5",
-    "typeorm": "^0.3.20",
+    "pg": "^8.22.0",
+    "typeorm": "^0.3.30",
     "typescript": "^5.4.5",
     "zod": "^3.22.4"
   },
   "devDependencies": {
     "@types/dotenv": "*",
-    "@types/emoji-regex": "^9.2.0",
+    "@types/emoji-regex": "^9.2.2",
     "@types/node": "^20.12.7",
-    "@types/ws": "^8.5.10"
+    "@types/ws": "^8.18.1"
+  },
+  "resolutions": {
+    "cross-spawn": "^7.0.6",
+    "lodash": "^4.18.1",
+    "undici": "^6.27.0"
   }
 }
